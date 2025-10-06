@@ -1,249 +1,120 @@
-const canvas = document.getElementById('tetris');
-const context = canvas.getContext('2d');
+document.addEventListener('DOMContentLoaded', () => {
+    const generateBtn = document.getElementById('generate-btn');
+    const studentsTextarea = document.getElementById('students');
+    const rowsInput = document.getElementById('rows');
+    const colsInput = document.getElementById('cols');
+    const seatingChartContainer = document.getElementById('seating-chart');
+    const exportBtn = document.getElementById('export-btn');
 
-context.scale(20, 20);
+    generateBtn.addEventListener('click', () => {
+        // 1. 讀取學生名單並過濾掉空行
+        const students = studentsTextarea.value.split('\n').filter(name => name.trim() !== '');
 
-function arenaSweep() {
-    let rowCount = 1;
-    outer: for (let y = arena.length - 1; y > 0; --y) {
-        for (let x = 0; x < arena[y].length; ++x) {
-            if (arena[y][x] === 0) {
-                continue outer;
-            }
-        }
+        // 2. 獲取行列數
+        const rows = parseInt(rowsInput.value, 10);
+        const cols = parseInt(colsInput.value, 10);
+        const totalSeats = rows * cols;
 
-        const row = arena.splice(y, 1)[0].fill(0);
-        arena.unshift(row);
-        ++y;
-
-        player.score += rowCount * 10;
-        rowCount *= 2;
-    }
-}
-
-function collide(arena, player) {
-    const m = player.matrix;
-    const o = player.pos;
-    for (let y = 0; y < m.length; ++y) {
-        for (let x = 0; x < m[y].length; ++x) {
-            if (m[y][x] !== 0 &&
-               (arena[y + o.y] &&
-                arena[y + o.y][x + o.x]) !== 0) {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-function createMatrix(w, h) {
-    const matrix = [];
-    while (h--) {
-        matrix.push(new Array(w).fill(0));
-    }
-    return matrix;
-}
-
-function createPiece(type)
-{
-    if (type === 'I') {
-        return [
-            [0, 1, 0, 0],
-            [0, 1, 0, 0],
-            [0, 1, 0, 0],
-            [0, 1, 0, 0],
-        ];
-    } else if (type === 'L') {
-        return [
-            [0, 2, 0],
-            [0, 2, 0],
-            [0, 2, 2],
-        ];
-    } else if (type === 'J') {
-        return [
-            [0, 3, 0],
-            [0, 3, 0],
-            [3, 3, 0],
-        ];
-    } else if (type === 'O') {
-        return [
-            [4, 4],
-            [4, 4],
-        ];
-    } else if (type === 'Z') {
-        return [
-            [5, 5, 0],
-            [0, 5, 5],
-            [0, 0, 0],
-        ];
-    } else if (type === 'S') {
-        return [
-            [0, 6, 6],
-            [6, 6, 0],
-            [0, 0, 0],
-        ];
-    } else if (type === 'T') {
-        return [
-            [0, 7, 0],
-            [7, 7, 7],
-            [0, 0, 0],
-        ];
-    }
-}
-
-function drawMatrix(matrix, offset) {
-    matrix.forEach((row, y) => {
-        row.forEach((value, x) => {
-            if (value !== 0) {
-                context.fillStyle = colors[value];
-                context.fillRect(x + offset.x,
-                                 y + offset.y,
-                                 1, 1);
-            }
-        });
-    });
-}
-
-function draw() {
-    context.fillStyle = '#000';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-
-    drawMatrix(arena, {x: 0, y: 0});
-    drawMatrix(player.matrix, player.pos);
-}
-
-function merge(arena, player) {
-    player.matrix.forEach((row, y) => {
-        row.forEach((value, x) => {
-            if (value !== 0) {
-                arena[y + player.pos.y][x + player.pos.x] = value;
-            }
-        });
-    });
-}
-
-function rotate(matrix, dir) {
-    for (let y = 0; y < matrix.length; ++y) {
-        for (let x = 0; x < y; ++x) {
-            [
-                matrix[x][y],
-                matrix[y][x],
-            ] = [
-                matrix[y][x],
-                matrix[x][y],
-            ];
-        }
-    }
-
-    if (dir > 0) {
-        matrix.forEach(row => row.reverse());
-    } else {
-        matrix.reverse();
-    }
-}
-
-function playerDrop() {
-    player.pos.y++;
-    if (collide(arena, player)) {
-        player.pos.y--;
-        merge(arena, player);
-        playerReset();
-        arenaSweep();
-        updateScore();
-    }
-    dropCounter = 0;
-}
-
-function playerMove(offset) {
-    player.pos.x += offset;
-    if (collide(arena, player)) {
-        player.pos.x -= offset;
-    }
-}
-
-function playerReset() {
-    const pieces = 'TJLOSZI';
-    player.matrix = createPiece(pieces[pieces.length * Math.random() | 0]);
-    player.pos.y = 0;
-    player.pos.x = (arena[0].length / 2 | 0) -
-                   (player.matrix[0].length / 2 | 0);
-    if (collide(arena, player)) {
-        arena.forEach(row => row.fill(0));
-        player.score = 0;
-        updateScore();
-    }
-}
-
-function playerRotate(dir) {
-    const pos = player.pos.x;
-    let offset = 1;
-    rotate(player.matrix, dir);
-    while (collide(arena, player)) {
-        player.pos.x += offset;
-        offset = -(offset + (offset > 0 ? 1 : -1));
-        if (offset > player.matrix[0].length) {
-            rotate(player.matrix, -dir);
-            player.pos.x = pos;
+        if (students.length === 0) {
+            alert('請至少輸入一位學生！');
             return;
         }
-    }
-}
 
-let dropCounter = 0;
-let dropInterval = 1000;
+        // 3. 隨機打亂學生名單 (Fisher-Yates Shuffle)
+        const shuffledStudents = [...students];
+        for (let i = shuffledStudents.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffledStudents[i], shuffledStudents[j]] = [shuffledStudents[j], shuffledStudents[i]];
+        }
 
-let lastTime = 0;
-function update(time = 0) {
-    const deltaTime = time - lastTime;
+        // 4. 建立座位表陣列
+        const seatingChart = [];
+        for (let i = 0; i < totalSeats; i++) {
+            if (i < shuffledStudents.length) {
+                seatingChart.push(shuffledStudents[i]);
+            } else {
+                seatingChart.push(null); // 代表空位
+            }
+        }
 
-    dropCounter += deltaTime;
-    if (dropCounter > dropInterval) {
-        playerDrop();
-    }
+        // 視覺化座位表
+        displaySeatingChart(seatingChart, rows, cols);
+    });
 
-    lastTime = time;
+    exportBtn.addEventListener('click', () => {
+        if (seatingChartContainer.innerHTML.trim() === '') {
+            alert('請先生成座位表，再進行匯出！');
+            return;
+        }
 
-    draw();
-    requestAnimationFrame(update);
-}
+        html2canvas(seatingChartContainer, {
+            scale: 2 // 提高解析度，讓圖片更清晰
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'seating-chart.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    });
 
-function updateScore() {
-    document.getElementById('score').innerText = player.score;
-}
+    function displaySeatingChart(chart, rows, cols) {
+        seatingChartContainer.innerHTML = '';
+        seatingChartContainer.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
 
-document.addEventListener('keydown', event => {
-    if (event.keyCode === 37) {
-        playerMove(-1);
-    } else if (event.keyCode === 39) {
-        playerMove(1);
-    } else if (event.keyCode === 40) {
-        playerDrop();
-    } else if (event.keyCode === 81) {
-        playerRotate(-1);
-    } else if (event.keyCode === 87) {
-        playerRotate(1);
+        let draggedItem = null;
+
+        chart.forEach(studentName => {
+            const seatElement = document.createElement('div');
+            seatElement.classList.add('seat');
+            seatElement.setAttribute('draggable', true);
+
+            if (studentName) {
+                seatElement.textContent = studentName;
+            } else {
+                seatElement.textContent = '空位';
+                seatElement.classList.add('empty');
+            }
+
+            // Drag and Drop Event Listeners
+            seatElement.addEventListener('dragstart', (e) => {
+                draggedItem = e.target;
+                setTimeout(() => e.target.style.opacity = '0.5', 0);
+            });
+
+            seatElement.addEventListener('dragend', (e) => {
+                e.target.style.opacity = '1';
+                draggedItem = null;
+            });
+
+            seatElement.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+
+            seatElement.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (draggedItem && draggedItem !== e.target) {
+                    // Swap content and classes
+                    const tempContent = e.target.textContent;
+                    const tempIsEmpty = e.target.classList.contains('empty');
+
+                    e.target.textContent = draggedItem.textContent;
+                    draggedItem.textContent = tempContent;
+
+                    if (draggedItem.classList.contains('empty')) {
+                        e.target.classList.add('empty');
+                    } else {
+                        e.target.classList.remove('empty');
+                    }
+
+                    if (tempIsEmpty) {
+                        draggedItem.classList.add('empty');
+                    } else {
+                        draggedItem.classList.remove('empty');
+                    }
+                }
+            });
+
+            seatingChartContainer.appendChild(seatElement);
+        });
     }
 });
-
-const colors = [
-    null,
-    '#FF0D72',
-    '#0DC2FF',
-    '#0DFF72',
-    '#F538FF',
-    '#FF8E0D',
-    '#FFE138',
-    '#3877FF',
-];
-
-const arena = createMatrix(12, 20);
-
-const player = {
-    pos: {x: 0, y: 0},
-    matrix: null,
-    score: 0,
-};
-
-playerReset();
-updateScore();
-update();

@@ -1,16 +1,41 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-TW">
 <head>
-  <title>Tetris</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>教師座位安排程式</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Tetris</h1>
-  <canvas id="tetris" width="240" height="400"></canvas>
-  <div>
-    <h2>Score: <span id="score">0</span></h2>
-    <h2>Level: <span id="level">1</span></h2>
-  </div>
-  <script src="script.js"></script>
+    <h1>教師座位安排程式</h1>
+
+    <div class="controls">
+        <div class="input-group">
+            <label for="students">學生名單 (一行一個):</label>
+            <textarea id="students" rows="10" placeholder="例如:
+王小明
+陳大文
+林美麗"></textarea>
+        </div>
+
+        <div class="input-group">
+            <label for="rows">行數:</label>
+            <input type="number" id="rows" value="6">
+        </div>
+
+        <div class="input-group">
+            <label for="cols">列數:</label>
+            <input type="number" id="cols" value="5">
+        </div>
+
+        <button id="generate-btn">生成座位表</button>
+        <button id="export-btn">匯出為圖片</button>
+    </div>
+
+    <div id="seating-chart" class="seating-chart-container">
+        <!-- 座位表將會在這裡生成 -->
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
