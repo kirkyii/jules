@@ -1,12 +1,175 @@
 body {
-  background: #202028;
-  color: #fff;
-  font-family: sans-serif;
-  font-size: 2em;
-  text-align: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5;
+    color: #333;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 100vh;
 }
 
-canvas {
-  border: solid .2em #fff;
-  height: 90vh;
+#app-container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    width: 95%;
+    max-width: 1400px;
+    height: 95vh;
+    margin-top: 2.5vh;
+}
+
+header {
+    grid-column: 1 / -1;
+    background-color: #4a69bd;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.8em;
+}
+
+#roster-container {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+#roster-container h2 {
+    margin-top: 0;
+    color: #4a69bd;
+    border-bottom: 2px solid #4a69bd;
+    padding-bottom: 10px;
+}
+
+#roster-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+#student-name {
+    flex-grow: 1;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+#add-student {
+    padding: 8px 12px;
+    background-color: #5cb85c;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#add-student:hover {
+    background-color: #4cae4c;
+}
+
+#student-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    border: 2px dashed #ccc;
+    padding: 10px;
+    border-radius: 4px;
+    min-height: 200px;
+}
+
+#main-content {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+#chart-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+#chart-controls label {
+    font-weight: bold;
+}
+
+#chart-controls input[type="number"] {
+    width: 60px;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+#chart-controls button {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#generate-grid { background-color: #4a69bd; }
+#generate-grid:hover { background-color: #3e5aa4; }
+
+#randomize { background-color: #f0ad4e; }
+#randomize:hover { background-color: #ec971f; }
+
+#export-chart { background-color: #d9534f; }
+#export-chart:hover { background-color: #c9302c; }
+
+#seating-chart {
+    display: grid;
+    gap: 10px;
+    flex-grow: 1;
+    border: 2px dashed #ccc;
+    padding: 10px;
+    border-radius: 4px;
+    background-color: #f9f9f9;
+}
+
+.seat {
+    border: 1px solid #ccc;
+    min-height: 70px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+}
+
+.seat.over {
+    background-color: #d0e0ff;
+    border-style: solid;
+}
+
+.student {
+    background-color: #5bc0de;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: grab;
+    text-align: center;
+    margin: 5px;
+    box-shadow: 0 2px 2px rgba(0,0,0,0.1);
+    white-space: nowrap;
+}
+
+.dragging {
+    opacity: 0.5;
 }

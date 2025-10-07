@@ -1,16 +1,41 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Tetris</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom Seating Chart</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
-  <h1>Tetris</h1>
-  <canvas id="tetris" width="240" height="400"></canvas>
-  <div>
-    <h2>Score: <span id="score">0</span></h2>
-    <h2>Level: <span id="level">1</span></h2>
-  </div>
-  <script src="script.js"></script>
+    <div id="app-container">
+        <header>
+            <h1>Classroom Seating Chart</h1>
+        </header>
+
+        <aside id="roster-container">
+            <h2>Student Roster</h2>
+            <div id="roster-controls">
+                <input type="text" id="student-name" placeholder="Enter student name">
+                <button id="add-student">Add Student</button>
+            </div>
+            <div id="student-list" class="dropzone"></div>
+        </aside>
+
+        <main id="main-content">
+            <div id="chart-controls">
+                <label for="rows">Rows:</label>
+                <input type="number" id="rows" value="5" min="1">
+                <label for="cols">Columns:</label>
+                <input type="number" id="cols" value="6" min="1">
+                <button id="generate-grid">Generate Grid</button>
+                <button id="randomize">Randomize</button>
+                <button id="export-chart">Export as Image</button>
+            </div>
+            <div id="seating-chart" class="dropzone"></div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
